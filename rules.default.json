@@ -1,0 +1,7 @@
+{
+  "模型与API": ["openai", "anthropic", "gemini", "deepseek", "api"],
+  "服务器与域名": ["cloudflare", "aliyun", "阿里云", "tencent", "腾讯云", "aws", "vercel"],
+  "软件订阅": ["jetbrains", "adobe", "notion", "figma", "github"],
+  "平台手续费": ["afdian", "爱发电", "mianbaoduo", "面包多", "gumroad", "stripe", "手续费"],
+  "设备办公": ["京东", "jd", "apple", "办公", "键盘", "显示器"]
+}

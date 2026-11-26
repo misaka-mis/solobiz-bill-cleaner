@@ -1,0 +1,4 @@
+date,vendor,amount,currency,type
+2026-11-01,OpenAI,5.00,USD,EXPENSE
+2026-11-01,OpenAI,5.00,USD,EXPENSE
+2026-11-05,Client A,100.00,CNY,INCOME

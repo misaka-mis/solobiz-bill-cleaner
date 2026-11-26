@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoloBiz Bill Cleaner Lite — 离线账单清洗工具</title>
+  <style>
+    body { font-family:"Microsoft YaHei",system-ui,sans-serif; margin:0; background:#f8fafc; color:#0f172a; padding:24px; }
+    .wrap { max-width:960px; margin:0 auto; }
+    .banner { background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:13px; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:16px; }
+    .btn { background:#2563eb; color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; font-weight:600; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+    th,td { padding:8px; border-bottom:1px solid #e2e8f0; text-align:left; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <strong>SoloBiz Bill Cleaner (开源 Lite 版)</strong> · 100% 本地浏览器离线运行。如需多币种利润看板、月度损益图与 6 表联动 Excel/WPS 模板，欢迎访问作者爱发电主页：
+    <a href="https://afdian.com/a/dismuse" target="_blank">https://afdian.com/a/dismuse</a>
+  </div>
+  <div class="card">
+    <button id="btnSample" class="btn" onclick="loadSample()">加载示例账单</button>
+    <input type="file" id="fileIn" accept=".csv,.txt" onchange="readFile(this.files[0])" style="margin-left:10px;" />
+    <button class="btn" style="background:#16a34a;margin-left:10px;" onclick="exportCsv()">导出清洗后 CSV</button>
+  </div>
+  <div class="card">
+    <div>已清洗唯一记录：<strong id="cnt">0</strong> 条</div>
+    <table><thead><tr><th>日期</th><th>类型</th><th>分类</th><th>对方</th><th>金额</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+</div>
+<script>
+let rows = [];
+function loadSample() {
+  rows = [
+    { dt:"2026-11-01", type:"EXPENSE", cat:"服务器与域名", vendor:"Cloudflare", amt:"68.00" },
+    { dt:"2026-11-02", type:"INCOME", cat:"主营收入", vendor:"爱发电", amt:"19.90" }
+  ];
+  render();
+}
+function readFile(f) {
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const lines = new TextDecoder("utf-8").decode(r.result).split(/\\r?\\n/).filter(Boolean);
+    const seen = new Set();
+    rows = [];
+    for (let i = 1; i < lines.length; i++) {
+      const c = lines[i].split(",");
+      if (c.length < 3) continue;
+      const fp = c.join("|");
+      if (seen.has(fp)) continue;
+      seen.add(fp);
+      rows.push({ dt:c[0].slice(0,10), type:"EXPENSE", cat:"其他支出", vendor:c[1], amt:c[2].replace(/[¥$,]/g,"") });
+    }
+    render();
+  };
+  r.readAsArrayBuffer(f);
+}
+function render() {
+  document.getElementById("cnt").textContent = rows.length;
+  document.getElementById("tb").innerHTML = rows.map(r => `<tr><td>${r.dt}</td><td>${r.type}</td><td>${r.cat}</td><td>${r.vendor}</td><td>${r.amt}</td></tr>`).join("");
+}
+function exportCsv() {
+  const csv = "\\uFEFFDate,Type,Category,Vendor,Amount\\n" + rows.map(r => `${r.dt},${r.type},${r.cat},${r.vendor},${r.amt}`).join("\\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = "cleaned_lite.csv";
+  a.click();
+}
+</script>
+</body>
+</html>
