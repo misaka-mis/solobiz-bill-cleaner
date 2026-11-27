@@ -1,0 +1,8 @@
+# SoloBiz Bill Cleaner
+
+> Zero-dependency offline WeChat Pay, Alipay, and multi-currency CSV bill cleaner for freelancers and solo founders.
+
+## Links
+- [Live Web Demo](https://misaka-mis.github.io/solobiz-bill-cleaner/)
+- [GitHub Repository (MIT)](https://github.com/misaka-mis/solobiz-bill-cleaner)
+- [Pro v1.1 (6-Sheet Excel + Profit Dashboard)](https://afdian.com/a/dismuse)

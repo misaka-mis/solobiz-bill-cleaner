@@ -3,14 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SoloBiz Bill Cleaner — 离线微信/支付宝账单清洗工具</title>
+  <title>SoloBiz Bill Cleaner — 免费离线微信/支付宝账单清洗工具</title>
+  <meta name="description" content="100% 浏览器本地离线运行，零隐私上传。支持微信支付、支付宝 CSV 账单自动跳过表头、指纹去重与干净 CSV 导出。" />
+  <meta name="keywords" content="微信账单清洗,支付宝账单去重,个人财务CSV,自由职业者记账,SoloBiz" />
+  <meta property="og:title" content="SoloBiz Bill Cleaner — 离线微信/支付宝账单清洗工具" />
+  <meta property="og:description" content="纯本地离线清洗微信/支付宝账单，一键去重导出干净 CSV。" />
+  <meta property="og:type" content="website" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SoloBiz Bill Cleaner","operatingSystem":"Web, Windows, macOS, Linux","applicationCategory":"FinanceApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}
+  </script>
   <style>
     body { font-family: system-ui, "Microsoft YaHei", sans-serif; margin: 0; background: #0f172a; color: #f8fafc; padding: 24px; line-height: 1.6; }
-    .wrap { max-width: 880px; margin: 0 auto; }
+    .wrap { max-width: 900px; margin: 0 auto; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 22px; margin-bottom: 18px; }
     h1 { margin: 0 0 8px; font-size: 24px; color: #38bdf8; }
-    .btn { display: inline-block; background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; border: 0; cursor: pointer; }
-    .btn.sec { background: #334155; margin-left: 8px; }
+    .btn { display: inline-block; background: #16a34a; color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; border: 0; cursor: pointer; margin: 4px 6px 4px 0; }
+    .btn.sec { background: #334155; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
     th, td { padding: 8px; border-bottom: 1px solid #334155; text-align: left; }
   </style>
@@ -20,25 +28,24 @@
     <div class="card">
       <h1>SoloBiz Bill Cleaner (开源 Lite 在线版)</h1>
       <p>100% 浏览器本地离线运行，不上传任何账单隐私。支持微信/支付宝 CSV 自动跳过表头、去重并导出干净账单。</p>
-      <p>
-        <a class="btn" href="https://afdian.com/a/dismuse" target="_blank">支持作者 / 获取 Pro v1.1（6表联动Excel+看板）</a>
+      <div>
+        <a class="btn" href="https://afdian.com/a/dismuse" target="_blank">获取 Pro v1.1（6表联动Excel + 经营看板）</a>
         <a class="btn sec" href="https://github.com/misaka-mis/solobiz-bill-cleaner" target="_blank">GitHub 开源仓库 (MIT)</a>
-      </p>
+        <a class="btn sec" href="https://misaka-mis.github.io/geo-agent-audit-lite/" target="_blank">姐妹工具：GEO/llms.txt 体检站</a>
+      </div>
     </div>
     <div class="card">
-      <h2>立即体验：选择本地微信/支付宝 CSV 账单</h2>
+      <h2>立即体验：本地清洗微信 / 支付宝 CSV 账单</h2>
       <input type="file" id="csvFile" accept=".csv,.txt" />
+      <button class="btn" onclick="loadSample()">一键加载示例账单体验</button>
       <button class="btn sec" onclick="downloadClean()" id="dlBtn" style="display:none;">下载清洗后 CSV</button>
-      <div id="summary" style="margin-top:12px;color:#94a3b8;">请选择 CSV 文件（纯本地处理，零网络请求）。</div>
-      <table id="tbl" style="display:none;"><thead><tr><th>时间/摘要</th><th>类型</th><th>金额</th></tr></thead><tbody id="tbody"></tbody></table>
+      <div id="summary" style="margin-top:12px;color:#94a3b8;">请选择 CSV 文件或点击“一键加载示例账单体验”（纯本地处理，零网络请求）。</div>
+      <table id="tbl" style="display:none;"><thead><tr><th>时间</th><th>交易对方/类型</th><th>金额</th></tr></thead><tbody id="tbody"></tbody></table>
     </div>
   </div>
 <script>
 let cleanedRows = [];
-document.getElementById('csvFile').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const text = await file.text();
+function processText(text) {
   const lines = text.split(/\r?\n/).filter(l => l.trim());
   const seen = new Set();
   cleanedRows = [];
@@ -48,14 +55,21 @@ document.getElementById('csvFile').addEventListener('change', async (e) => {
     seen.add(line);
     cleanedRows.push(line);
   }
-  document.getElementById('summary').textContent = `已本地清洗 ${cleanedRows.length} 条记录（自动去重）。`;
+  document.getElementById('summary').textContent = `已本地清洗 ${cleanedRows.length} 条记录（自动跳过说明行并去重）。`;
   document.getElementById('dlBtn').style.display = cleanedRows.length ? 'inline-block' : 'none';
   document.getElementById('tbl').style.display = cleanedRows.length ? 'table' : 'none';
   document.getElementById('tbody').innerHTML = cleanedRows.slice(0, 15).map(r => {
     const cols = r.split(',');
     return `<tr><td>${cols[0] || ''}</td><td>${cols[1] || ''}</td><td>${cols[2] || ''}</td></tr>`;
   }).join('');
+}
+document.getElementById('csvFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (file) processText(await file.text());
 });
+function loadSample() {
+  processText("微信支付账单明细\n----------------------\n2026-11-20,客户A-设计尾款,+1200.00\n2026-11-20,客户A-设计尾款,+1200.00\n2026-11-21,阿里云服务器,-68.00\n2026-11-22,顺丰快递,-18.00");
+}
 function downloadClean() {
   const blob = new Blob([cleanedRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
